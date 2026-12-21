@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ec">
+<title>بيتنا</title>
+<style>
+:root{
+  --bg:#f7f3ec; --surface:#fffdf9; --ink:#2f2b26; --soft:#8a8178; --hair:#ece5da;
+  --sage:#6f8f7a; --sage-50:#eef3ef; --clay:#c7795a; --clay-50:#f8ece6;
+  --sky:#6b8fb3; --sky-50:#ebf1f7; --sand:#b8975e; --sand-50:#f6efe2; --danger:#b4533c;
+  --r:20px;
+  /* names the sheets and gate already use */
+  --card:var(--surface); --muted:var(--soft); --line:var(--hair); --brand:var(--sage); --brand-2:var(--sage-50);
+  --warn:var(--clay); --warn-bg:var(--clay-50); --ok:var(--sage); --ok-bg:var(--sage-50);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","SF Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+.app{max-width:560px;margin:0 auto;padding:22px 18px 170px;min-height:100vh}
+
+/* greeting */
+.hello{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 2px 18px}
+.hello small{display:block;color:var(--soft);font-size:.82rem}
+.hello h1{margin:2px 0 0;font-size:1.4rem;font-weight:700;letter-spacing:-.2px}
+.avatar{width:42px;height:42px;border-radius:50%;border:0;background:var(--clay-50);color:var(--clay);display:grid;place-items:center;font-weight:700;flex:none}
+.sync{font-size:.74rem;color:var(--soft);margin-top:4px;display:flex;gap:6px;align-items:center}
+.sync .s-dot{width:7px;height:7px;border-radius:50%;background:var(--sage)}
+.sync.busy .s-dot{background:var(--sand)}
+.sync.off .s-dot{background:var(--clay)}
+
+/* today tiles */
+.today{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.tile{background:var(--surface);border-radius:var(--r);padding:12px 12px 10px;text-align:start;border:1px solid var(--hair)}
+.tile .n{font-size:1.5rem;font-weight:700;line-height:1.1}
+.tile .l{font-size:.78rem;color:var(--soft)}
+.tile .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;margin-bottom:8px}
+.t-shop .ic{background:var(--clay-50);color:var(--clay)}
+.t-tasks .ic{background:var(--sky-50);color:var(--sky)}
+.t-clean .ic{background:var(--sage-50);color:var(--sage)}
+
+/* section head, quick add, filters */
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 4px 10px}
+.sec-title h2{margin:0;font-size:1.1rem}
+.sec-title span{font-size:.8rem;color:var(--soft)}
+.quick{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--hair);border-radius:16px;padding:4px 6px 4px 14px;margin-bottom:12px}
+.quick input{flex:1;min-width:0;border:0;background:transparent;padding:10px 4px;outline:none}
+.quick input::placeholder{color:#b3aaa0}
+.add-mini{width:38px;height:38px;border-radius:12px;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.pills{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px;scrollbar-width:none}
+.pill{border-radius:999px;padding:6px 14px;font-size:.84rem;background:transparent;border:1px solid var(--hair);white-space:nowrap;color:var(--soft)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* grouped list */
+.group{background:var(--surface);border-radius:var(--r);border:1px solid var(--hair);overflow:hidden;margin-bottom:14px}
+.g-head{display:flex;align-items:center;gap:8px;padding:12px 16px 4px;font-size:.78rem;color:var(--soft);font-weight:600}
+.g-head i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.g-head .g-act{margin-inline-start:auto;border:0;background:none;color:var(--clay);font-size:.78rem;font-weight:600;padding:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative}
+.row + .row::before{content:"";position:absolute;top:0;inset-inline:52px 16px;border-top:1px solid var(--hair)}
+.box{width:24px;height:24px;border-radius:8px;border:1.6px solid #cfc6ba;background:transparent;flex:none;display:grid;place-items:center;color:#fff;padding:0;transition:background .15s,border-color .15s}
+.row.done .box{background:var(--sage);border-color:var(--sage)}
+.row.done .name{color:#b3aaa0;text-decoration:line-through}
+.r-body{flex:1;min-width:0;text-align:start;border:0;background:none;padding:0}
+.name{font-weight:600;font-size:.98rem;overflow-wrap:anywhere}
+.sub{font-size:.78rem;color:var(--soft);display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:1px}
+.qty{font-size:.78rem;color:var(--soft);background:var(--bg);border-radius:8px;padding:2px 8px;flex:none}
+.flag{color:var(--clay);font-weight:600}
+.who{display:inline-flex;align-items:center;gap:4px}
+.who{font-size:.78rem;color:var(--soft);white-space:nowrap}
+.who b{width:8px;height:8px;border-radius:50%;display:inline-block}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.pick{position:relative}
+.pick input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pick span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);border-radius:999px;padding:7px 14px;font-size:.9rem;background:#fff}
+.pick span b{width:9px;height:9px;border-radius:50%;display:inline-block}
+.pick input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
+.pick input:focus-visible + span{outline:2px solid var(--sage)}
+.more{border:0;background:none;color:#c4bbb0;padding:4px;flex:none}
+.empty{text-align:center;color:var(--soft);padding:26px 10px;background:var(--surface);border-radius:var(--r);border:1px dashed var(--hair);margin-bottom:14px}
+
+/* inventory */
+.inv-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.inv-row:last-child{border-bottom:0}
+.inv-row .r-body{flex:1;min-width:0;text-align:start}
+.inv-row .name{font-weight:600}
+.inv-row .sub{font-size:.78rem;color:var(--soft)}
+.inv-row.low .sub{color:var(--clay)}
+.inv-row.out .sub{color:var(--danger);font-weight:600}
+.stepper{display:flex;align-items:center;gap:4px;flex:none}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--hair);background:var(--surface);font-size:1.2rem;line-height:1;display:grid;place-items:center}
+.stepper .n{min-width:44px;text-align:center;font-size:1.25rem;font-weight:700}
+.stepper .n small{display:block;font-size:.66rem;font-weight:400;color:var(--soft)}
+.inv-row.out .stepper .n{color:var(--danger)}
+.inv-row.low .stepper .n{color:var(--clay)}
+/* cleaning cards */
+.clean{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.c-card{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.c-top .whos{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:flex-end;min-width:0}
+.ring{--p:60;--c:var(--sage);width:44px;height:44px;border-radius:50%;flex:none;
+  background:conic-gradient(var(--c) calc(var(--p)*1%), var(--hair) 0);display:grid;place-items:center}
+.ring span{width:34px;height:34px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.c-card h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.c-card .r-body{display:block}
+.c-btn{border:0;border-radius:12px;padding:8px;font-size:.84rem;font-weight:600;background:var(--sage-50);color:var(--sage)}
+.c-card.late .c-btn{background:var(--clay-50);color:var(--clay)}
+.av{width:34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:.9rem}
+.av.sm{width:26px;height:26px;font-size:.72rem}
+.duty{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:4px 14px;margin-bottom:14px}
+.d-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.d-row:last-child{border-bottom:0}
+.d-row .t{flex:1;min-width:0}
+.d-row .t b{display:block}
+.d-row .t span{font-size:.8rem;color:var(--soft)}
+.pill{font-size:.74rem;border-radius:999px;padding:3px 10px;background:var(--sage-50);color:var(--sage);font-weight:600;white-space:nowrap}
+.pill.late{background:var(--clay-50);color:var(--clay)}
+.pill.ok{background:var(--sage);color:#fff}
+.t-card{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.t-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0;text-align:start}
+.t-head h3{margin:0;font-size:1.05rem}
+.t-head span{font-size:.78rem;color:var(--soft)}
+.now{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px;border-radius:16px;background:var(--sage-50)}
+.now.late{background:var(--clay-50)}
+.now .av{width:46px;height:46px;font-size:1.1rem}
+.now small{display:block;font-size:.78rem;color:var(--soft)}
+.now b{font-size:1.15rem}
+.now .pill{margin-inline-start:auto}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.slot{flex:1 0 62px;text-align:center;border:1px solid var(--hair);border-radius:14px;padding:8px 4px;font-size:.72rem;color:var(--soft)}
+.slot .av{margin:6px auto 4px}
+.slot b{display:block;color:var(--ink);font-size:.76rem}
+.slot.on{border-color:var(--sage);background:var(--sage-50);color:var(--sage)}
+.slot.past{opacity:.75}
+.slot .ok{color:var(--sage);font-weight:700;font-size:.7rem}
+.together{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;background:#f2ede5;border-radius:999px;padding:3px 10px 3px 3px}
+.t-btn{width:100%;border:1px solid var(--hair);border-radius:14px;padding:9px;margin-top:12px;background:transparent;color:var(--soft);font-size:.84rem}
+.t-btn.main{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.t-btn.on{background:var(--sage-50);color:var(--sage);border-color:var(--sage-50);font-weight:600}
+.week{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.week table{width:100%;border-collapse:collapse;font-size:.68rem;table-layout:fixed}
+.week th,.week td{padding:8px 2px;text-align:center;border-bottom:1px solid var(--hair)}
+.week th{color:var(--soft);font-weight:500}
+.week th.tdy{color:var(--sage);font-weight:700}
+.week td:first-child,.week th:first-child{text-align:start;padding-inline-start:12px;width:64px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.week td.tdy{background:var(--sage-50)}
+.week .av{margin:auto}
+.week tr:last-child td{border-bottom:0}
+.week .span{display:block;border-radius:10px;padding:5px 4px;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f2ede5;border-radius:14px;padding:4px}
+.seg label{position:relative;text-align:center;border-radius:11px;padding:9px 6px;font-size:.88rem;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--surface);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg small{display:block;font-size:.7rem;color:var(--soft);font-weight:400}
+form[data-mode=turns] .for-together, form[data-mode=together] .for-turns{display:none}
+
+/* bottom nav and add button */
+nav.tabs{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 28px));z-index:6;
+  background:rgba(255,253,249,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--hair);border-radius:24px;box-shadow:0 10px 30px rgba(60,45,30,.10);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:6px}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:18px;font-size:.72rem;color:var(--soft)}
+nav.tabs button.on{background:var(--ink);color:#fff}
+.fab{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:6;border:0;background:var(--clay);color:#fff;border-radius:999px;
+  padding:12px 22px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 8px 20px rgba(199,121,90,.35)}
+
+/* buttons, sheets, toast, gate */
+.btn{border:0;border-radius:14px;padding:10px 18px;background:var(--ink);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid #efd3c8}
+.btn.small{padding:6px 12px;font-size:.84rem}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--surface);border-radius:16px;border:1px solid var(--hair);display:flex;align-items:center;gap:10px;padding:10px 12px}
+.title{font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.tag{border-radius:6px;padding:0 6px;font-size:.75rem;font-weight:600}
+.tag.ok{background:var(--sage-50);color:var(--sage)}
+.tag.soft{background:var(--sand-50);color:var(--sand)}
+.sheet-wrap{position:fixed;inset:0;background:rgba(47,43,38,.35);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:1.1rem}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:.84rem;color:var(--soft);font-weight:600}
+.field input,.field select,.field textarea{border:1px solid var(--hair);border-radius:12px;padding:10px 12px;background:#fff;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus,.quick:focus-within{outline:2px solid var(--sage-50);border-color:var(--sage)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.switch{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.95rem}
+.switch input{width:20px;height:20px;accent-color:var(--sage)}
+.sheet-actions{display:flex;gap:8px;justify-content:space-between;margin-top:6px}
+.sheet-actions .grow{display:flex;gap:8px}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:32px;height:32px;border-radius:50%;border:3px solid transparent}
+.colors button.on{border-color:var(--ink)}
+.toast{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:14px;font-size:.88rem;z-index:20;display:flex;gap:12px;align-items:center;white-space:nowrap}
+.toast button{background:transparent;border:0;color:#f1c8b6;font-weight:700}
+.gate{max-width:420px;margin:0 auto;padding:48px 18px}
+.gate .card{background:var(--surface);border:1px solid var(--hair);border-radius:24px;padding:24px 20px}
+.gate h2{margin:0 0 6px;font-size:1.25rem}
+.gate p{color:var(--soft);font-size:.9rem;margin:0 0 16px}
+.gate .err{color:var(--danger);font-size:.88rem;min-height:1.3em;margin:4px 0 10px}
+.gate .link{background:none;border:0;color:var(--soft);text-decoration:underline;padding:0;font-size:.84rem;margin-top:14px}
+.gate ol{padding-inline-start:20px;color:var(--soft);font-size:.85rem;margin:0 0 14px}
+.hidden{display:none!important}
+@media (min-width:900px){ .app{padding-top:40px} }
+</style>
+<script>if (location.hash.indexOf("#mock") === 0) document.write('<script src="mock.js?t=' + Date.now() + '"><\/script>');</script>
+</head>
+<body>
+<div id="gate" class="gate hidden"></div>
+<div class="app hidden" id="app">
+  <header class="hello">
+    <div><small id="today"></small><h1 id="hi">بيتنا</h1>
+      <div class="sync" id="sync" role="status"><span class="s-dot"></span><span id="syncText">...</span></div></div>
+    <button class="avatar" id="meBtn" aria-label="مين أنا"></button>
+  </header>
+  <main id="main"></main>
+</div>
+<button class="fab hidden" id="fab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة</button>
+<nav class="tabs hidden" id="tabs"></nav>
+<div id="overlay"></div>
+
+<script>
+(function(){
+"use strict";
+// ---------- where the data lives ----------
+// On hawiyapage.github.io/<repo>/ the owner and repo come from the address, so the same file works for any repo.
+const HOST_OWNER = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "hawiyapage";
+const HOST_REPO  = location.hostname.endsWith(".github.io") ? (location.pathname.split("/")[1] || "baitna") : "baitna";
+const DATA_FILE = "data.enc.json", KEY_FILE = "key.enc.json";
+const ITER = 600000;
+const LS_DEV = "baitna-device-v1";   // this device: token, data key, me, tab, filters, cached data
+const POLL_MS = 20000;
+const TOMBSTONE_DAYS = 30;
+
+const COLORS = ["#1f5f5b","#b5541c","#6b4fa0","#2f7d4f","#c0397a","#2a6db0","#8a6d1d","#555f61"];
+const CATS = ["خضار وفواكه","ألبان وبيض","لحوم ودجاج","مخبز","معلبات وتموين","منظفات","مستلزمات بيت","أخرى"];
+const FREQ = [{d:1,t:"يومي"},{d:2,t:"كل يومين"},{d:3,t:"كل ٣ أيام"},{d:7,t:"أسبوعي"},{d:14,t:"كل أسبوعين"},{d:30,t:"شهري"}];
+const TABS = [
+  {id:"shop",t:"المقاضي",ic:"🛒"},
+  {id:"inv",t:"المخزون",ic:"📦"},
+  {id:"tasks",t:"المهام",ic:"✅"},
+  {id:"clean",t:"التنظيف",ic:"🧽"},
+  {id:"family",t:"الأهل",ic:"👨‍👩‍👧"}
+];
+const COLLS = ["members","shop","tasks","clean","inv"];
+
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const localISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayISO = () => localISO(new Date());
+const addDays = (iso,n) => { const d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return localISO(d); };
+const daysBetween = (a,b) => Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmtDate = iso => { if(!iso) return ""; try { return new Date(iso+"T00:00:00").toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"short",day:"numeric",month:"short"}); } catch(e){ return iso; } };
+const $ = s => document.querySelector(s);
+
+// ---------- crypto (Web Crypto: PBKDF2-SHA256 + AES-GCM) ----------
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => { const b = new Uint8Array(buf); let s=""; for (let i=0;i<b.length;i+=0x8000) s += String.fromCharCode.apply(null, b.subarray(i,i+0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const utf8b64 = str => b64(enc.encode(str));
+const b64utf8 = s => dec.decode(unb64(s.replace(/\s/g,"")));
+async function deriveKey(password, salt, extractable){
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, extractable, ["encrypt","decrypt"]);
+}
+async function seal(key, text){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(text));
+  return {iv:b64(iv), ct:b64(ct)};
+}
+async function open_(key, box){
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(box.iv)}, key, unb64(box.ct));
+  return dec.decode(pt);
+}
+const importDataKey = raw => crypto.subtle.importKey("raw", unb64(raw), "AES-GCM", false, ["encrypt","decrypt"]);
+
+// ---------- remote: GitHub contents API (or a test double) ----------
+// The shared files live on their own branch, so a save never rebuilds the Pages site (which builds
+// only from main and allows about 10 builds an hour). Earlier versions kept them on main: reads fall
+// back to main, and the first save copies them across.
+// REMOTE-START
+function makeGitHubRemote(owner, repo, branch){
+  const base = `https://api.github.com/repos/${owner}/${repo}`;
+  const hdr = token => Object.assign({Accept:"application/vnd.github+json"}, token ? {Authorization:`Bearer ${token}`} : {});
+  const err = code => Object.assign(new Error(code), {code});
+  let branchReady = false;
+  async function read(token, file, ref){
+    const r = await fetch(`${base}/contents/${file}${ref ? `?ref=${ref}` : ""}`, {cache:"no-store", headers:hdr(token)});
+    if (r.status === 404) return null;
+    if (r.status === 401) throw err("auth");
+    if (!r.ok) throw err(r.status === 403 ? "limit" : "net");
+    const j = await r.json();
+    return {sha:j.sha, text:b64utf8(j.content)};
+  }
+  async function ensureBranch(token){
+    if (branchReady) return;
+    const has = await fetch(`${base}/git/ref/heads/${branch}`, {cache:"no-store", headers:hdr(token)});
+    if (has.ok) { branchReady = true; return; }
+    if (has.status !== 404) throw err(has.status === 401 || has.status === 403 ? "auth" : "net");
+    const info = await fetch(base, {cache:"no-store", headers:hdr(token)});
+    if (!info.ok) throw err("net");
+    const main = (await info.json()).default_branch;
+    const head = await fetch(`${base}/git/ref/heads/${main}`, {cache:"no-store", headers:hdr(token)});
+    if (!head.ok) throw err("net");
+    const sha = (await head.json()).object.sha;
+    const made = await fetch(`${base}/git/refs`, {method:"POST", headers:Object.assign(hdr(token), {"Content-Type":"application/json"}), body:JSON.stringify({ref:`refs/heads/${branch}`, sha})});
+    if (!made.ok && made.status !== 422) throw err(made.status === 401 || made.status === 403 ? "auth" : "net");   // 422: another phone made it first
+    branchReady = true;
+  }
+  return {
+    async getPublic(file){
+      // No token yet (sign-in). The API sees a new commit at once; raw.githubusercontent.com is the
+      // fallback for when the anonymous API limit (60 an hour) is used up.
+      try {
+        const got = await read(null, file, branch) || await read(null, file, null);
+        return got ? got.text : null;
+      } catch(e){
+        if (e.code !== "limit") throw e;
+        for (const ref of [branch, "main"]){
+          const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${file}?t=${Date.now()}`, {cache:"no-store"});
+          if (r.ok) return r.text();
+        }
+        return null;
+      }
+    },
+    async get(token, file){
+      const got = await read(token, file, branch);
+      if (got) return got;
+      const old = await read(token, file, null);           // an earlier version kept it on main
+      return old ? {sha:null, text:old.text} : null;       // no sha: the next save creates it on the data branch
+    },
+    async put(token, file, text, sha){
+      await ensureBranch(token);
+      const body = {message:"update", content:utf8b64(text), branch}; if (sha) body.sha = sha;
+      const r = await fetch(`${base}/contents/${file}`, {method:"PUT", headers:Object.assign(hdr(token), {"Content-Type":"application/json"}), body:JSON.stringify(body)});
+      if (r.status === 409 || r.status === 422) throw err("conflict");
+      if (r.status === 401 || r.status === 403) throw err("auth");
+      if (!r.ok) throw err("net");
+      return (await r.json()).content.sha;
+    },
+    async getLegacy(token, file){ return read(token, file, null); },
+    async canWrite(token){
+      const r = await fetch(base, {cache:"no-store", headers:hdr(token)});
+      if (!r.ok) return false;
+      const j = await r.json();
+      return !!(j.permissions && j.permissions.push);
+    }
+  };
+}
+// REMOTE-END
+const GitHubRemote = makeGitHubRemote(HOST_OWNER, HOST_REPO, "data");
+const Remote = window.__MOCK_REMOTE__ || GitHubRemote;
+
+// ---------- device state ----------
+const DEV_KEY = LS_DEV + (window.__MOCK_DEVICE__ ? "-" + window.__MOCK_DEVICE__ : "");
+let DEV = {};
+try { DEV = JSON.parse(localStorage.getItem(DEV_KEY)) || {}; } catch(e){ DEV = {}; }
+DEV.tab = DEV.tab || "shop"; DEV.filters = DEV.filters || {shop:"all", tasks:"open"};
+const emptyData = () => ({v:1, members:[], shop:[], tasks:[], clean:[], inv:[]});
+let D = DEV.cache || emptyData();
+for (const k of ["members","shop","tasks","clean","inv"]) D[k] = D[k] || [];   // data saved before a list existed
+let dataKey = null, remoteSha = DEV.sha || null, dirty = !!DEV.dirty;
+const saveDev = () => { DEV.cache = D; DEV.sha = remoteSha; DEV.dirty = dirty; try { localStorage.setItem(DEV_KEY, JSON.stringify(DEV)); } catch(e){} };
+
+// ---------- merge: per item, newest edit wins; deletes are kept as tombstones for a while ----------
+function mergeData(a, b){
+  const out = {v:1};
+  const cutoff = Date.now() - TOMBSTONE_DAYS*86400000;
+  for (const k of COLLS){
+    const map = new Map();
+    for (const x of (a[k]||[])) map.set(x.id, x);
+    for (const x of (b[k]||[])){ const y = map.get(x.id); if (!y || (x.u||0) > (y.u||0)) map.set(x.id, x); }
+    out[k] = [...map.values()].filter(x => !(x.del && (x.u||0) < cutoff));
+  }
+  return out;
+}
+const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+const live = k => D[k].filter(x=>!x.del);
+const touch = x => { x.u = Date.now(); return x; };
+
+// ---------- sync ----------
+let syncing = false, again = false, syncState = "ok", pushTimer = null;
+function setSync(state){
+  syncState = state;
+  const el = $("#sync"); if (!el) return;
+  el.className = "sync" + (state==="busy" ? " busy" : state==="off" ? " off" : "");
+  $("#syncText").textContent = state==="busy" ? "يحفظ..." : state==="off" ? "بدون اتصال، بيتحفظ أول ما يرجع النت" : state==="auth" ? "مفتاح GitHub انتهى، افتحي الأهل > تحديث المفتاح" : "محفوظ ومتزامن";
+  if (state==="auth") el.className = "sync off";
+}
+let legacySha = null;
+async function pullLegacy(){
+  // A phone still on an older cached copy of the page saves to main. Fold those saves in, so nothing
+  // added there is lost; the merged result is then saved to the data branch.
+  if (!Remote.getLegacy) return false;
+  const old = await Remote.getLegacy(DEV.token, DATA_FILE);
+  if (!old || old.sha === legacySha) return false;
+  try {
+    const theirs = JSON.parse(await open_(dataKey, JSON.parse(old.text)));
+    const merged = mergeData(D, theirs);
+    legacySha = old.sha;
+    if (same(merged, D)) return false;
+    D = merged; dirty = true; render(); return true;
+  } catch(e){ legacySha = old.sha; return false; }      // an old password's copy: nothing to fold in
+}
+async function pull(){
+  const got = await Remote.get(DEV.token, DATA_FILE);
+  if (!got) { remoteSha = null; await pullLegacy(); return; }
+  if (got.sha && got.sha === remoteSha && !dirty) { await pullLegacy(); return; }
+  let remote;
+  try { remote = JSON.parse(await open_(dataKey, JSON.parse(got.text))); }
+  catch(e){ throw Object.assign(new Error("rekey"), {code:"rekey"}); }
+  const merged = mergeData(remote, D);
+  if (!same(merged, remote)) dirty = true;
+  const changed = !same(merged, D);
+  D = merged; remoteSha = got.sha;
+  if (changed) render();
+  await pullLegacy();
+}
+async function push(){
+  const box = await seal(dataKey, JSON.stringify(D));
+  remoteSha = await Remote.put(DEV.token, DATA_FILE, JSON.stringify({v:1, ...box}), remoteSha);
+  dirty = false;
+}
+let rekeying = false;
+async function sync(){
+  if (!dataKey || rekeying) return;
+  if (syncing) { again = true; return; }
+  syncing = true;
+  if (dirty) setSync("busy");
+  try {
+    for (let i=0; i<4; i++){
+      try { await pull(); if (dirty) await push(); break; }
+      catch(e){ if (e.code !== "conflict") throw e; }
+    }
+    setSync(dirty ? "off" : "ok");
+  } catch(e){
+    if (e.code === "rekey") { needNewPassword(); return; }
+    setSync(e.code === "auth" ? "auth" : "off");
+  } finally {
+    syncing = false; saveDev();
+    if (again) { again = false; sync(); }
+  }
+}
+function changed(){ dirty = true; saveDev(); render(); setSync("busy"); clearTimeout(pushTimer); pushTimer = setTimeout(sync, 700); }
+setInterval(()=>{ if (document.visibilityState === "visible") sync(); }, POLL_MS);
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState === "visible") { sync(); checkUpdate(); } });
+
+// ---------- always the latest page ----------
+// Each publish writes version.json next to the page. An open page checks it every minute and when it
+// comes back to the screen, and reloads itself onto the new version once nothing is unsaved and
+// nobody is typing.
+const BUILD = "b20261221195040";
+let updateReady = false;
+async function checkUpdate(){
+  if (BUILD.startsWith("__")) return;                       // a local copy, not a published one
+  if (!updateReady){
+    try {
+      const r = await fetch(`./version.json?t=${Date.now()}`, {cache:"no-store"});
+      if (!r.ok) return;
+      updateReady = (await r.json()).build !== BUILD;
+    } catch(e){ return; }
+  }
+  if (!updateReady) return;
+  const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  const sheetOpen = !!document.querySelector("form.sheet");
+  if (dirty || syncing || typing || sheetOpen) return;      // try again in a moment
+  location.reload();
+}
+setInterval(checkUpdate, 60000);
+setInterval(()=>{ if (updateReady) checkUpdate(); }, 3000);
+window.addEventListener("online", sync);
+
+// ---------- gate: first-time setup, sign in, renew key ----------
+function showGate(html){
+  $("#gate").innerHTML = `<div class="card">${html}</div>`;
+  $("#gate").classList.remove("hidden");
+  ["#app","#fab","#tabs"].forEach(s=>$(s).classList.add("hidden"));
+  const f = $("#gate input"); if (f) setTimeout(()=>f.focus(), 50);
+}
+function showApp(){
+  $("#gate").classList.add("hidden"); $("#gate").innerHTML = "";
+  ["#app","#fab","#tabs"].forEach(s=>$(s).classList.remove("hidden"));
+  render(); setSync(dirty ? "off" : "ok");
+  if (!live("members").some(m=>m.id===DEV.me)) pickMe(true);
+}
+const loginHTML = note => `<h2>بيتنا</h2><p>${note ? `<b style="color:var(--warn)">${esc(note)}</b><br>` : ""}اكتب كلمة سر البيت. بعدها هذا الجهاز يتذكرك.</p>
+  <form data-gate="login"><div class="field"><label for="g-pass">كلمة السر</label><input id="g-pass" name="pass" type="password" autocomplete="current-password" required></div>
+  <div class="err" id="g-err"></div><button class="btn" style="width:100%">دخول</button></form>
+  <button class="link" data-act="gate-renew">تحديث مفتاح GitHub (لصاحبة الموقع)</button>`;
+const tokenHelp = `<ol><li>من حساب hawiyapage: Settings ثم Developer settings ثم Fine-grained tokens.</li>
+  <li>Repository access: هذا المستودع فقط (${esc(HOST_REPO)}).</li><li>Permissions: Contents = Read and write.</li>
+  <li>انسخي المفتاح والصقيه هنا. ينحفظ مشفّر بكلمة السر، وما يشوفه أحد.</li></ol>`;
+const setupHTML = () => `<h2>إعداد بيتنا أول مرة</h2><p>اختاري كلمة سر للبيت، تعطينها لأهل البيت بس.</p>${tokenHelp}
+  <form data-gate="setup"><div class="field"><label for="g-pass">كلمة سر البيت (١٠ أحرف أو أكثر)</label><input id="g-pass" name="pass" type="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="field"><label for="g-pass2">أعيديها</label><input id="g-pass2" name="pass2" type="password" autocomplete="new-password" required></div>
+  <div class="field"><label for="g-token">مفتاح GitHub</label><input id="g-token" name="token" type="password" autocomplete="off" spellcheck="false" required></div>
+  <div class="err" id="g-err"></div><button class="btn" style="width:100%">إعداد</button></form>`;
+const renewHTML = () => `<h2>تحديث مفتاح GitHub</h2><p>لما ينتهي المفتاح القديم. كلمة سر البيت تبقى نفسها.</p>${tokenHelp}
+  <form data-gate="renew"><div class="field"><label for="g-pass">كلمة سر البيت الحالية</label><input id="g-pass" name="pass" type="password" autocomplete="current-password" required></div>
+  <div class="field"><label for="g-token">المفتاح الجديد</label><input id="g-token" name="token" type="password" autocomplete="off" spellcheck="false" required></div>
+  <div class="err" id="g-err"></div><button class="btn" style="width:100%">حفظ المفتاح</button></form>
+  <button class="link" data-act="gate-login">رجوع</button>`;
+
+const chpassHTML = () => `<div class="sheet-wrap" data-act="close-bg"><form class="sheet" data-gate="chpass">
+  <h3>تغيير كلمة سر البيت</h3>
+  <p style="font-size:.85rem;color:var(--muted);margin:0 0 12px">بعد التغيير، كل جهاز ثاني بيطلب الكلمة الجديدة مرة وحدة.</p>
+  <div class="field"><label for="g-pass">الكلمة الحالية</label><input id="g-pass" name="pass" type="password" autocomplete="current-password" required></div>
+  <div class="field"><label for="g-new">الكلمة الجديدة (١٠ أحرف أو أكثر)</label><input id="g-new" name="npass" type="password" autocomplete="new-password" minlength="10" required></div>
+  <div class="field"><label for="g-new2">أعيدي الجديدة</label><input id="g-new2" name="npass2" type="password" autocomplete="new-password" required></div>
+  <div class="err" id="g-err"></div>
+  <div class="sheet-actions"><span></span><div class="grow"><button type="button" class="btn ghost" data-act="close">إلغاء</button><button class="btn">تغيير</button></div></div>
+</form></div>`;
+async function changePassword(oldPass, newPass){
+  // 1. Send anything unsent first, then prove the old password.
+  await sync();
+  if (dirty) throw Object.assign(new Error("offline"), {code:"offline"});
+  const kf = await readKeyFile();
+  let creds;
+  try { creds = await unlock(oldPass, kf); } catch(e){ throw Object.assign(new Error("wrong"), {code:"wrong"}); }
+  if (creds.dataKeyRaw !== DEV.dataKey) throw Object.assign(new Error("wrong"), {code:"wrong"});
+  const token = creds.token;
+  rekeying = true;
+  try { return await reencrypt(token, creds, newPass); } finally { rekeying = false; }
+}
+async function reencrypt(token, creds, newPass){
+  // 2. Re-encrypt the latest shared data with the new password.
+  const got = await Remote.get(token, DATA_FILE);
+  const oldKey = await importDataKey(creds.dataKeyRaw);
+  if (got) D = mergeData(JSON.parse(await open_(oldKey, JSON.parse(got.text))), D);
+  const dsalt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const newKey = await deriveKey(newPass, unb64(dsalt), true);
+  const newSha = await Remote.put(token, DATA_FILE, JSON.stringify({v:1, ...(await seal(newKey, JSON.stringify(D)))}), got ? got.sha : undefined);
+  // 3. Then the key file. If that fails, put the data back under the old password so nothing is locked out.
+  try { await writeKeyFile(newPass, token, dsalt); }
+  catch(e){
+    await Remote.put(token, DATA_FILE, JSON.stringify({v:1, ...(await seal(oldKey, JSON.stringify(D)))}), newSha);
+    throw e;
+  }
+  DEV.dataKey = b64(await crypto.subtle.exportKey("raw", newKey)); dataKey = await importDataKey(DEV.dataKey);
+  remoteSha = newSha; dirty = false; saveDev();
+}
+async function readKeyFile(){ const t = await Remote.getPublic(KEY_FILE); return t ? JSON.parse(t) : null; }
+
+// Phones type digits as Arabic (٠-٩), Persian (۰-۹) or Latin (0-9) depending on the keyboard, and they
+// look the same. New passwords are saved with Latin digits; sign-in tries each way of writing the digits.
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩", FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const toLatinDigits = p => p.replace(/[٠-٩۰-۹]/g, c => String((AR_DIGITS + FA_DIGITS).indexOf(c) % 10));
+const passVariants = p => {
+  const l = toLatinDigits(p);
+  const v = [p, l, l.replace(/[0-9]/g, d => AR_DIGITS[d]), l.replace(/[0-9]/g, d => FA_DIGITS[d])];
+  return [...new Set(v.concat(v.map(x => x.trim())))].filter(Boolean);
+};
+async function unlock(pass, keyFile){
+  for (const v of passVariants(pass)){
+    let token;
+    try { token = await open_(await deriveKey(v, unb64(keyFile.tsalt), false), keyFile.token); }
+    catch(e){ continue; }                                    // not this way of writing it
+    const dKey = await deriveKey(v, unb64(keyFile.dsalt), true);
+    return {token, pass:v, dataKeyRaw: b64(await crypto.subtle.exportKey("raw", dKey))};
+  }
+  throw new Error("wrong password");
+}
+async function writeKeyFile(pass, token, dsaltB64){
+  const tsalt = crypto.getRandomValues(new Uint8Array(16));
+  const tKey = await deriveKey(pass, tsalt, false);
+  const file = {v:1, iter:ITER, tsalt:b64(tsalt), dsalt:dsaltB64, token: await seal(tKey, token)};
+  const existing = await Remote.get(token, KEY_FILE);
+  await Remote.put(token, KEY_FILE, JSON.stringify(file, null, 1), existing ? existing.sha : undefined);
+  return file;
+}
+async function gateSubmit(form){
+  const kind = form.dataset.gate, err = $("#g-err"); let btn = form.querySelector("button");
+  const pass = form.pass.value;
+  if (kind === "chpass"){
+    err.textContent = "";
+    if (form.npass.value.length < 10) { err.textContent = "الكلمة الجديدة لازم تكون ١٠ أحرف أو أكثر."; return; }
+    if (toLatinDigits(form.npass.value) !== toLatinDigits(form.npass2.value)) { err.textContent = "الكلمتين الجديدة مو نفس بعض."; return; }
+    if (form.npass.value === pass) { err.textContent = "الكلمة الجديدة نفس القديمة."; return; }
+    btn = form.querySelector("button.btn:not(.ghost)"); btn.disabled = true; btn.textContent = "لحظة...";
+    try { await changePassword(pass, toLatinDigits(form.npass.value)); closeSheet(); toast("تغيّرت كلمة السر"); }
+    catch(e){ err.textContent = e.code==="wrong" ? "الكلمة الحالية غلط." : e.code==="offline" ? "فيه تعديلات ما انحفظت. تأكدي من النت وحاولي." : "ما قدرت أوصل لـ GitHub. حاولي مرة ثانية."; }
+    finally { btn.disabled = false; btn.textContent = "تغيير"; }
+    return;
+  }
+  err.textContent = ""; btn.disabled = true; const label = btn.textContent; btn.textContent = "لحظة...";
+  try {
+    if (kind === "login"){
+      const kf = await readKeyFile();
+      if (!kf) { showGate(setupHTML()); return; }
+      let creds;
+      try { creds = await unlock(pass, kf); } catch(e){ err.textContent = "كلمة السر غلط."; return; }
+      await start(creds);
+    } else if (kind === "setup"){
+      if (pass.length < 10) { err.textContent = "كلمة السر لازم تكون ١٠ أحرف أو أكثر."; return; }
+      if (toLatinDigits(pass) !== toLatinDigits(form.pass2.value)) { err.textContent = "كلمتين السر مو نفس بعض."; return; }
+      const token = form.token.value.trim();
+      if (await readKeyFile()) { showGate(loginHTML()); return; }
+      if (!(await Remote.canWrite(token))) { err.textContent = "المفتاح ما يقدر يكتب في المستودع. تأكدي من الصلاحيات."; return; }
+      // Never replace an existing house key from the setup screen (that would lock everyone out of the data).
+      if (await Remote.get(token, KEY_FILE)) { showGate(loginHTML()); return; }
+      const dsalt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      const kf = await writeKeyFile(toLatinDigits(pass), token, dsalt);
+      const creds = await unlock(toLatinDigits(pass), kf);
+      await start(creds);
+    } else if (kind === "renew"){
+      const token = form.token.value.trim();
+      const kf = await readKeyFile();
+      if (!kf) { showGate(setupHTML()); return; }
+      if (!(await Remote.canWrite(token))) { err.textContent = "المفتاح الجديد ما يقدر يكتب في المستودع."; return; }
+      // Prove the password is the house password: it must open the current key file.
+      let old;
+      try { old = await unlock(pass, kf); } catch(e){ err.textContent = "كلمة السر غلط."; return; }
+      const nkf = await writeKeyFile(old.pass, token, kf.dsalt);
+      await start(await unlock(old.pass, nkf));
+    }
+  } catch(e){
+    err.textContent = "ما قدرت أوصل لـ GitHub. تأكدي من النت وحاولي مرة ثانية.";
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+async function start(creds){
+  DEV.token = creds.token; DEV.dataKey = creds.dataKeyRaw;
+  dataKey = await importDataKey(creds.dataKeyRaw);
+  saveDev();
+  const got = await Remote.get(DEV.token, DATA_FILE);
+  if (!got) { remoteSha = null; dirty = true; }
+  await sync();      // load the house data first, so "who are you" lists the people already added
+  showApp();
+}
+function needNewPassword(){
+  // The house password was changed on another device. Keep this device's cached data and unsent
+  // changes (they merge in after sign-in); forget only the old keys.
+  DEV.token = null; DEV.dataKey = null; dataKey = null; remoteSha = null; saveDev();
+  closeSheet(); showGate(loginHTML("كلمة سر البيت تغيّرت. اكتبي الجديدة."));
+}
+function lockDevice(){
+  if (!confirm("تقفلين هذا الجهاز؟ بيطلب كلمة السر مرة ثانية.")) return;
+  try { localStorage.removeItem(DEV_KEY); } catch(e){}
+  DEV = {tab:"shop", filters:{shop:"all",tasks:"open"}}; D = emptyData(); dataKey = null; remoteSha = null; dirty = false;
+  boot();
+}
+async function boot(){
+  if (DEV.token && DEV.dataKey){
+    dataKey = await importDataKey(DEV.dataKey);
+    showApp(); sync(); return;
+  }
+  showGate(`<p>لحظة...</p>`);
+  try { showGate((await readKeyFile()) ? loginHTML() : setupHTML()); }
+  catch(e){ showGate(`<h2>بيتنا</h2><p>ما قدرت أفتح الموقع. تأكدي من النت.</p><button class="btn" data-act="gate-retry">حاول مرة ثانية</button>`); }
+}
+
+// ---------- rendering ----------
+const member = id => D.members.find(x=>x.id===id && !x.del);
+const mName = id => member(id)?.name || "بدون";
+const mColor = id => member(id)?.color || "#bbb";
+const initial = id => (member(id)?.name || "؟").trim().charAt(0);
+const ICON = {
+  shop:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="SS" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>`,
+  inv:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="SS" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>`,
+  tasks:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="SS" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>`,
+  clean:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="SS" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18.4 5.6l-2.1 2.1M21 12h-3"/><path d="M7 21a5 5 0 0 1 10 0z"/></svg>`,
+  family:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="SS" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg>`,
+  plus:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="SS" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  check:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="SS" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>`,
+  more:`<svg width="ZZ" height="ZZ" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`
+};
+const icon = (k, size=20, stroke=1.9) => ICON[k].replace(/ZZ/g, size).replace(/SS/g, stroke);
+const CAT_COLOR = {"خضار وفواكه":"var(--sage)","ألبان وبيض":"var(--sky)","لحوم ودجاج":"var(--clay)","مخبز":"var(--sand)","معلبات وتموين":"#9b7e6b","منظفات":"#7d8fa3","مستلزمات بيت":"#a08aa8","أخرى":"#c4bbb0"};
+const taskWho = x => Array.isArray(x.who) ? x.who : (x.who ? [x.who] : []);
+const isMine = x => taskWho(x).includes(DEV.me);
+const whoChips = ids => ids.length ? ids.map(whoChip).join("") : `<span class="who"><b style="background:#c4bbb0"></b>أي أحد</span>`;
+const whoChip = id => `<span class="who"><b style="background:${esc(mColor(id))}"></b>${esc(mName(id))}</span>`;
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? "صباح الخير" : "مساء الخير"; };
+const longDate = () => { try { return new Date().toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long"}); } catch(e){ return todayISO(); } };
+
+function render(){
+  if (!dataKey) return;
+  const me = member(DEV.me);
+  $("#today").textContent = longDate();
+  $("#hi").textContent = `${greeting()}${me ? "، " + me.name : ""}`;
+  $("#meBtn").textContent = me ? initial(DEV.me) : "؟";
+  $("#meBtn").style.background = me ? `color-mix(in srgb, ${me.color} 14%, #fff)` : "";
+  $("#meBtn").style.color = me ? me.color : "";
+  $("#tabs").innerHTML = TABS.map(t=>`<button data-tab="${t.id}" class="${DEV.tab===t.id?"on":""}">${icon(t.id)}${t.t}</button>`).join("");
+  const views = {shop:viewShop,inv:viewInv,tasks:viewTasks,clean:viewClean,family:viewFamily};
+  $("#main").innerHTML = summary() + views[DEV.tab]();
+}
+
+// Cleaning turns follow the calendar. "turns": the picked people take turns, one per period, in the
+// picked order (family order), starting from c.first on c.start; nobody has to tap anything for the
+// turn to move on. "تم" only records that this period was done. "together": everyone picked cleans
+// it together, and "نظفناه" moves the next date (the older behaviour).
+const DEFAULT_START = "2026-12-20";
+function cleanMode(c){
+  if (c.mode === "turns" || c.mode === "together") return c.mode;
+  return cleanPickedAll(c).length > 1 || c.rotate ? "turns" : "together";
+}
+function cleanPickedAll(c){ const ms = live("members").map(m=>m.id); return taskWho(c).filter(id=>ms.includes(id)); }
+function cleanPool(c){
+  const picked = cleanPickedAll(c);
+  if (cleanMode(c) !== "turns") return picked;
+  return picked.length > 1 ? picked : (c.rotate && !c.mode ? live("members").map(m=>m.id) : picked);   // an old one-person rotating chore went round the family
+}
+const rotates = c => cleanMode(c) === "turns" && cleanPool(c).length > 0;
+const slotOf = (c, iso) => Math.floor(daysBetween(c.start || DEFAULT_START, iso) / (c.every||1));
+const slotStart = (c, k) => addDays(c.start || DEFAULT_START, k * (c.every||1));
+function personAt(c, k){
+  const pool = cleanPool(c); if (!pool.length) return null;
+  const f = Math.max(0, pool.indexOf(c.first || (c.turn && pool.includes(c.turn) ? c.turn : pool[0])));
+  return pool[(((f + k) % pool.length) + pool.length) % pool.length];
+}
+const cleanTurn = c => personAt(c, slotOf(c, todayISO()));
+const slotDone = (c, k) => (c.doneSlots||[]).includes(k);
+const onDuty = c => rotates(c) ? [cleanTurn(c)].filter(Boolean) : taskWho(c);
+const WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const SHORTDAYS = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+function slotLabel(c, k){
+  const now = slotOf(c, todayISO()), d = k - now, every = c.every||1;
+  if (every === 1){
+    if (d === 0) return "اليوم"; if (d === 1) return "بكرة"; if (d === -1) return "أمس"; if (d === 2) return "بعد بكرة";
+    return WEEKDAYS[new Date(slotStart(c,k)+"T00:00:00").getDay()];
+  }
+  if (every === 7){ if (d === 0) return "هالأسبوع"; if (d === 1) return "الأسبوع الجاي"; if (d === -1) return "الأسبوع اللي فات"; if (d === 2) return "بعد أسبوعين"; return `بعد ${d} أسابيع`; }
+  if (d === 0) return "الحين";
+  const dt = new Date(slotStart(c,k)+"T00:00:00"), dd = daysBetween(todayISO(), slotStart(c,k));
+  return dd < 7 && dd > 0 ? WEEKDAYS[dt.getDay()] : `${dt.getDate()}/${dt.getMonth()+1}`;
+}
+function slotUntil(c){
+  // "until when" for the current period, for periods longer than a day
+  const k = slotOf(c, todayISO()), end = addDays(slotStart(c, k+1), -1), left = daysBetween(todayISO(), end);
+  if ((c.every||1) === 1) return "اليوم";
+  if (left === 0) return "آخر يوم اليوم";
+  const e = new Date(end+"T00:00:00");
+  return left < 7 ? `لين ${WEEKDAYS[e.getDay()]}` : `لين ${e.getDate()}/${e.getMonth()+1}`;
+}
+const avatar = (id, sm) => `<span class="av${sm?" sm":""}" style="background:${esc(mColor(id))}">${esc((mName(id)||"؟").trim().charAt(0))}</span>`;
+function cleanStatus(c){
+  const next = addDays(c.last || todayISO(), c.every);
+  const diff = daysBetween(todayISO(), next);
+  if (diff < 0) return {next,diff,cls:"late",t:`متأخر ${-diff} ${-diff===1?"يوم":"أيام"}`};
+  if (diff === 0) return {next,diff,cls:"urgent",t:"اليوم"};
+  if (diff === 1) return {next,diff,cls:"soft",t:"بكرة"};
+  return {next,diff,cls:"soft",t: diff === 2 ? "بعد يومين" : `بعد ${diff} ${diff <= 10 ? "أيام" : "يوم"}`};
+}
+
+function summary(){
+  const needs = live("shop").filter(x=>!x.done).length;
+  const myTasks = live("tasks").filter(x=>!x.done && isMine(x)).length;
+  const cleanDue = live("clean").filter(c=>rotates(c) ? !slotDone(c, slotOf(c, todayISO())) : cleanStatus(c).diff<=0).length;
+  const tile = (k,n,l) => `<button class="tile t-${k}" data-tab="${k}"><div class="ic">${icon(k,16,2)}</div><div class="n">${n}</div><div class="l">${l}</div></button>`;
+  return `<div class="today">${tile("shop",needs,"نواقص")}${tile("tasks",myTasks,"مهامك")}${tile("clean",cleanDue,"تنظيف اليوم")}</div>`;
+}
+
+function chips(kind, opts){
+  return `<div class="pills">${opts.map(o=>`<button class="pill ${DEV.filters[kind]===o.v?"on":""}" data-filter="${kind}" data-v="${esc(o.v)}">${esc(o.t)}</button>`).join("")}</div>`;
+}
+const quick = (kind, ph) => `<form class="quick" data-quick="${kind}"><input name="q" placeholder="${ph}" autocomplete="off" aria-label="${ph}"><button class="add-mini" aria-label="إضافة">${icon("plus",18,2.4)}</button></form>`;
+const group = (title, color, rows, act="") => `<div class="group"><div class="g-head"><i style="background:${color}"></i>${esc(title)}${act}</div>${rows}</div>`;
+
+// ---------- inventory ----------
+// Each item keeps how many are in the house and a short log of what was used per day. The use rate over
+// the log gives the run-out estimate. At or under its alert level it goes on the shopping list once.
+const INV_LOG_DAYS = 60;
+function invRate(x){
+  const uses = (x.uses||[]).filter(u => daysBetween(u.d, todayISO()) <= INV_LOG_DAYS);
+  const used = uses.reduce((a,u)=>a+u.n, 0);
+  if (used < 2) return null;                                 // not enough to guess yet
+  const first = uses.reduce((a,u)=> u.d < a ? u.d : a, todayISO());
+  const days = Math.max(daysBetween(first, todayISO()) + 1, 2);
+  return used / days;                                        // per day
+}
+const onShopList = x => live("shop").some(s=>!s.done && s.name.trim()===x.name.trim());
+function invEstimate(x){
+  const listed = onShopList(x) ? " · بالمقاضي" : "";
+  if ((x.count||0) <= 0) return {cls:"out", t:"خلص" + listed};
+  const rate = invRate(x), low = (x.count||0) <= (x.low ?? 1);
+  if (!rate) return {cls: low?"low":"", t: low ? "قليل" + listed : "التوقع يطلع بعد كم استخدام"};
+  const left = Math.floor(x.count / rate);
+  const when = left <= 0 ? "يخلص اليوم تقريبًا" : left === 1 ? "يخلص بكرة تقريبًا" : (() => {
+    const d = new Date(addDays(todayISO(), left)+"T00:00:00");
+    return left < 7 ? `يخلص تقريبًا ${WEEKDAYS[d.getDay()]}` : `يخلص تقريبًا بعد ${left} ${left<=10?"أيام":"يوم"} (${d.getDate()}/${d.getMonth()+1})`;
+  })();
+  return {cls: low?"low":"", t: (low ? "قليل · " : "") + when + listed};
+}
+function viewInv(){
+  const xs = live("inv").slice().sort((a,b)=>{
+    const ra = (a.count||0)<=0 ? 0 : (a.count||0)<=(a.low??1) ? 1 : 2, rb = (b.count||0)<=0 ? 0 : (b.count||0)<=(b.low??1) ? 1 : 2;
+    if (ra !== rb) return ra - rb;
+    const la = invRate(a) ? a.count/invRate(a) : 1e9, lb = invRate(b) ? b.count/invRate(b) : 1e9;
+    return la - lb || a.name.localeCompare(b.name, "ar");
+  });
+  const out = xs.filter(x=>(x.count||0)<=0).length, low = xs.filter(x=>(x.count||0)>0 && (x.count||0)<=(x.low??1)).length;
+  let html = `<div class="sec-title"><h2>المخزون</h2><span>${out?`${out} خلص`:""}${out&&low?" · ":""}${low?`${low} قليل`:""}</span></div>`;
+  if (!xs.length) return html + `<div class="empty">أضيفي أغراض البيت اللي تبين تعدينها، مثل المناديل والفيري، من زر إضافة</div>`;
+  return html + `<div class="group" style="padding:2px 14px">${xs.map(invItem).join("")}</div>
+    <div class="empty" style="padding:8px 4px;font-size:.78rem">اضغطي − كل ما استخدمتوا واحد، و + لما تشترون. لما يوصل للحد ينضاف للمقاضي.</div>`;
+}
+function invItem(x){
+  const e = invEstimate(x);
+  return `<div class="inv-row ${e.cls}">
+    <button class="r-body" data-act="edit" data-kind="inv" data-id="${x.id}" aria-label="تعديل ${esc(x.name)}" style="border:0;background:none;padding:0"><div class="name">${esc(x.name)}</div><div class="sub">${esc(e.t)}</div></button>
+    <div class="stepper"><button data-act="inv-use" data-id="${x.id}" aria-label="استخدمنا واحد من ${esc(x.name)}">−</button>
+      <div class="n">${x.count||0}${x.unit?`<small>${esc(x.unit)}</small>`:""}</div>
+      <button data-act="inv-add" data-id="${x.id}" aria-label="زاد واحد من ${esc(x.name)}">+</button></div>
+  </div>`;
+}
+function invToShop(x){
+  // once per run-down: skip if it is already on the list and not bought
+  const name = x.name.trim();
+  if (live("shop").some(s=>!s.done && s.name.trim()===name)) return false;
+  D.shop.unshift(touch({id:uid(),name,qty:"",cat:"أخرى",urgent:(x.count||0)<=0,by:DEV.me,done:false,at:Date.now()}));
+  return true;
+}
+
+function viewShop(){
+  const f = DEV.filters.shop;
+  let open = live("shop").filter(x=>!x.done);
+  if (f==="urgent") open = open.filter(x=>x.urgent);
+  else if (f!=="all") open = open.filter(x=>x.cat===f);
+  const bought = live("shop").filter(x=>x.done);
+  const usedCats = CATS.filter(c=>live("shop").some(x=>!x.done && x.cat===c));
+  let html = `<div class="sec-title"><h2>المقاضي</h2><span>${open.length ? `${open.length} ناقص` : ""}</span></div>
+    ${quick("shop","وش ناقص البيت؟")}
+    ${chips("shop",[{v:"all",t:"الكل"},{v:"urgent",t:"ضروري"},...usedCats.map(c=>({v:c,t:c}))])}`;
+  if (!open.length) html += `<div class="empty">ما فيه نواقص</div>`;
+  else {
+    const urgent = f==="all" ? open.filter(x=>x.urgent) : [];
+    const rest = f==="all" ? open.filter(x=>!x.urgent) : open;
+    if (urgent.length) html += group("ضروري", "var(--clay)", urgent.sort((a,b)=>b.at-a.at).map(shopItem).join(""));
+    const groups = {};
+    rest.sort((a,b)=>b.at-a.at).forEach(x=>{(groups[x.cat]=groups[x.cat]||[]).push(x);});
+    CATS.filter(c=>groups[c]).forEach(c=>{ html += group(c, CAT_COLOR[c]||"#c4bbb0", groups[c].map(shopItem).join("")); });
+  }
+  if (bought.length) html += group(`انشرى (${bought.length})`, "#c4bbb0", bought.map(shopItem).join(""),
+    `<button class="g-act" data-act="clear-bought">مسح المشترى</button>`);
+  return html;
+}
+function shopItem(x){
+  return `<div class="row ${x.done?"done":""}">
+    <button class="box" data-act="toggle" data-kind="shop" data-id="${x.id}" aria-label="${x.done?"رجّعه للنواقص":"تم الشراء"}">${x.done?icon("check",14,3):""}</button>
+    <button class="r-body" data-act="edit" data-kind="shop" data-id="${x.id}" aria-label="تعديل ${esc(x.name)}"><div class="name">${esc(x.name)}</div>
+      <div class="sub">${whoChip(x.by)}</div></button>
+    ${x.qty?`<span class="qty">${esc(x.qty)}</span>`:""}
+  </div>`;
+}
+
+function viewTasks(){
+  const f = DEV.filters.tasks;
+  let list = live("tasks");
+  if (f==="open") list = list.filter(x=>!x.done);
+  else if (f==="mine") list = list.filter(x=>!x.done && isMine(x));
+  else if (f==="done") list = list.filter(x=>x.done);
+  list.sort((a,b)=>((a.due||"9999").localeCompare(b.due||"9999"))||(b.at-a.at));
+  let html = `<div class="sec-title"><h2>المهام</h2><span>${live("tasks").filter(x=>!x.done).length} مفتوحة</span></div>
+    ${quick("tasks","مهمة جديدة (تنضاف لك)")}
+    ${chips("tasks",[{v:"open",t:"المفتوحة"},{v:"mine",t:"مهامي"},{v:"all",t:"الكل"},{v:"done",t:"المنجزة"}])}`;
+  if (!list.length) return html + `<div class="empty">ما فيه مهام هنا</div>`;
+  const t = todayISO();
+  const buckets = [
+    ["متأخرة","var(--clay)", x=>!x.done && x.due && x.due < t],
+    ["اليوم","var(--sand)", x=>!x.done && x.due === t],
+    ["الجاي","var(--sky)", x=>!x.done && x.due && x.due > t],
+    ["بدون موعد","#c4bbb0", x=>!x.done && !x.due],
+    ["المنجزة","var(--sage)", x=>x.done]
+  ];
+  for (const [title,color,fn] of buckets){
+    const xs = list.filter(fn);
+    if (xs.length) html += group(title, color, xs.map(taskItem).join(""));
+  }
+  return html;
+}
+function taskItem(x){
+  let due = "";
+  if (x.due && !x.done){
+    const d = daysBetween(todayISO(), x.due);
+    due = d<0 ? `<span class="flag">${esc(fmtDate(x.due))}</span>` : d===0 ? "" : d===1 ? "<span>بكرة</span>" : `<span>${esc(fmtDate(x.due))}</span>`;
+  }
+  return `<div class="row ${x.done?"done":""}">
+    <button class="box" data-act="toggle" data-kind="tasks" data-id="${x.id}" aria-label="${x.done?"رجّعها مفتوحة":"تمت"}">${x.done?icon("check",14,3):""}</button>
+    <button class="r-body" data-act="edit" data-kind="tasks" data-id="${x.id}" aria-label="تعديل ${esc(x.title)}"><div class="name">${esc(x.title)}</div>
+      <div class="sub">${whoChips(taskWho(x))}${due}${x.note?`<span>${esc(x.note)}</span>`:""}</div></button>
+  </div>`;
+}
+
+function viewClean(){
+  const all = live("clean").slice().sort((a,b)=>(a.every||1)-(b.every||1));
+  let html = `<div class="sec-title"><h2>التنظيف</h2><span>${all.some(rotates)?"الدور يمشي مع التاريخ":""}</span></div>`;
+  if (!all.length) return html + `<div class="empty">أضيفي أول مهمة تنظيف من زر إضافة</div>`;
+  const turns = all.filter(rotates), together = all.filter(c=>!rotates(c)).map(c=>({c,s:cleanStatus(c)})).sort((a,b)=>a.s.diff-b.s.diff);
+  // who is on today
+  const rows = turns.map(c=>{ const k = slotOf(c, todayISO()), id = personAt(c,k), done = slotDone(c,k);
+      return `<div class="d-row">${avatar(id)}<div class="t"><b>${esc(mName(id))}</b><span>${esc(c.title)}${(c.every||1)>1?` · ${esc(slotLabel(c,k))}`:""}</span></div><span class="pill ${done?"ok":""}">${done?"✓ تم":esc(slotUntil(c))}</span></div>`; })
+    .concat(together.filter(x=>x.s.diff<=0).map(({c,s})=>`<div class="d-row">${taskWho(c).length?avatar(taskWho(c)[0]):""}<div class="t"><b>${esc(taskWho(c).map(mName).join(" و")||"أي أحد")}</b><span>${esc(c.title)}</span></div><span class="pill ${s.diff<0?"late":""}">${esc(s.t)}</span></div>`));
+  html += `<div class="sec-title" style="margin-top:4px"><h2 style="font-size:1rem">دور اليوم</h2><span>${esc(dayTitle())}</span></div>`;
+  html += rows.length ? `<div class="duty">${rows.join("")}</div>` : `<div class="empty" style="padding:14px">ما فيه شي على أحد اليوم</div>`;
+  html += turns.map(turnCard).join("") + together.map(togetherCard).join("");
+  html += weekTable(all);
+  return html;
+}
+function dayTitle(){ const d = new Date(todayISO()+"T00:00:00"); return `${WEEKDAYS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`; }
+const freqText = c => FREQ.find(f=>f.d===c.every)?.t || `كل ${c.every} أيام`;
+function turnCard(c){
+  const k = slotOf(c, todayISO()), id = personAt(c,k), done = slotDone(c,k), every = c.every||1;
+  const n = Math.min(Math.max(cleanPool(c).length + 1, 4), 5);
+  const from = every === 1 ? k - 1 : k;
+  const slots = Array.from({length:n}, (_,i)=>from+i).map(j=>{
+    const who = personAt(c,j), past = j < k;
+    return `<div class="slot ${j===k?"on":""} ${past?"past":""}">${esc(slotLabel(c,j))}${avatar(who,true)}<b>${esc(mName(who))}</b>${slotDone(c,j)?`<span class="ok">✓ تم</span>`:""}</div>`;
+  }).join("");
+  return `<div class="t-card">
+    <button class="t-head" data-act="edit" data-kind="clean" data-id="${c.id}" aria-label="تعديل ${esc(c.title)}"><h3>${esc(c.title)}</h3><span>${esc(freqText(c))} · بالتناوب</span></button>
+    <div class="now">${avatar(id)}<div><small>${every===1?"عليه الدور اليوم":every===7?"عليه الدور هالأسبوع":"عليه الدور الحين"}</small><b>${esc(mName(id))}</b></div>${every>1?`<span class="pill">${esc(slotUntil(c))}</span>`:""}</div>
+    <div class="strip" aria-label="جدول الدور">${slots}</div>
+    <button class="t-btn ${done?"on":""}" data-act="turn-done" data-id="${c.id}">${done?"✓ تم":"✓ تم"} ${every===1?"اليوم":every===7?"هالأسبوع":""}${done?"":" (اختياري)"}</button>
+  </div>`;
+}
+function togetherCard({c,s}){
+  const ids = taskWho(c), late = s.diff < 0;
+  return `<div class="t-card">
+    <button class="t-head" data-act="edit" data-kind="clean" data-id="${c.id}" aria-label="تعديل ${esc(c.title)}"><h3>${esc(c.title)}</h3><span>${esc(freqText(c))}${ids.length>1?" · مع بعض":""}</span></button>
+    <div class="together">${ids.length ? ids.map(id=>`<span class="chip">${avatar(id,true)}${esc(mName(id))}</span>`).join("") : `<span class="chip"><span class="av sm" style="background:#c4bbb0">؟</span>أي أحد</span>`}<span class="pill ${late?"late":""}" style="margin-inline-start:auto">${esc(s.t)}</span></div>
+    <button class="t-btn main" data-act="clean-done" data-id="${c.id}">✓ ${ids.length>1?"نظفناه":"نظفته"}</button>
+  </div>`;
+}
+function weekTable(all){
+  const days = Array.from({length:7}, (_,i)=>addDays(todayISO(), i));
+  const head = `<tr><th></th>${days.map((d,i)=>{ const dt = new Date(d+"T00:00:00"); return `<th class="${i?"":"tdy"}">${SHORTDAYS[dt.getDay()]}<br>${dt.getDate()}</th>`; }).join("")}</tr>`;
+  const body = all.map(c=>{
+    let cells = "";
+    if (rotates(c)){
+      for (let i=0; i<7; ){
+        const k = slotOf(c, days[i]); let span = 1;
+        while (i+span < 7 && slotOf(c, days[i+span]) === k) span++;
+        const who = personAt(c,k);
+        cells += span === 1 ? `<td class="${i?"":"tdy"}">${avatar(who,true)}</td>`
+          : `<td colspan="${span}" class="${i?"":"tdy"}" style="padding:6px 3px"><span class="span" style="background:${esc(mColor(who))}">${esc(mName(who))}</span></td>`;
+        i += span;
+      }
+    } else {
+      const s = cleanStatus(c), due = s.diff < 0 ? todayISO() : s.next;
+      cells = days.map((d,i)=> `<td class="${i?"":"tdy"}">${d===due ? (taskWho(c).length ? taskWho(c).map(id=>avatar(id,true)).join("") : "•") : ""}</td>`).join("");
+    }
+    return `<tr><td>${esc(c.title)}</td>${cells}</tr>`;
+  }).join("");
+  return `<div class="sec-title"><h2 style="font-size:1rem">جدول الأسبوع</h2><span>كل المهام بمكان واحد</span></div><div class="week"><table>${head}${body}</table></div>`;
+}
+
+function viewFamily(){
+  const ms = live("members");
+  const setting = (title, sub, act, label, cls="ghost") => `<div class="row"><div class="r-body"><div class="name">${title}</div><div class="sub">${sub}</div></div><button class="btn ${cls} small" data-act="${act}">${label}</button></div>`;
+  return `<div class="sec-title"><h2>أهل البيت</h2><span>اضغطي على أي اسم عشان تعدلينه</span></div>
+    ${ms.length ? `<div class="group">${ms.map(m=>{
+      const open = live("tasks").filter(t=>!t.done && taskWho(t).includes(m.id)).length;
+      const cl = live("clean").filter(c=>onDuty(c).includes(m.id)).length;
+      return `<div class="row"><span class="avatar" style="width:36px;height:36px;background:color-mix(in srgb, ${esc(m.color)} 14%, #fff);color:${esc(m.color)}">${esc(m.name.trim().charAt(0))}</span>
+        <button class="r-body" data-act="edit" data-kind="members" data-id="${m.id}"><div class="name">${esc(m.name)}${m.id===DEV.me?` <span class="tag soft">أنتِ</span>`:""}</div>
+        <div class="sub"><span>${open} مهام مفتوحة</span><span>${cl} تنظيف</span></div></button></div>`;
+    }).join("")}</div>` : `<div class="empty">أضيفي أهل البيت من زر إضافة</div>`}
+    <div class="sec-title" style="margin-top:22px"><h2 style="font-size:.95rem">هذا الجهاز</h2></div>
+    <div class="group">
+      ${setting("تغيير كلمة سر البيت","الأجهزة الثانية بتطلب الكلمة الجديدة مرة وحدة","chpass","تغيير")}
+      ${setting("تحديث مفتاح GitHub","لما يطلع تنبيه إن المفتاح انتهى","gate-renew","تحديث")}
+      ${setting("قفل هذا الجهاز","يمسح الدخول من هذا الجوال، والبيانات تبقى عند البقية","lock","قفل","danger")}
+    </div>`;
+}
+// ---------- sheets (add / edit) ----------
+function peoplePicker(label, selected){
+  return `<div class="field"><label>${label}</label><div class="picks">${live("members").map(m=>
+    `<label class="pick"><input type="checkbox" name="who" value="${m.id}" ${selected.includes(m.id)?"checked":""}><span><b style="background:${esc(m.color)}"></b>${esc(m.name)}</span></label>`).join("")}</div></div>`;
+}
+function memberOptions(sel){ return live("members").map(m=>`<option value="${m.id}" ${m.id===sel?"selected":""}>${esc(m.name)}</option>`).join(""); }
+function openSheet(kind, id){
+  const isNew = !id;
+  const x = isNew ? null : D[kind].find(i=>i.id===id && !i.del);
+  if (!isNew && !x) return;
+  if (kind!=="members" && kind!=="shop" && kind!=="inv" && !live("members").length){ toast("أضيفي أهل البيت أول من تبويب الأهل"); return; }
+  let title, fields;
+  if (kind==="shop"){
+    title = isNew ? "غرض جديد" : "تعديل الغرض";
+    fields = `<div class="field"><label for="f-name">الغرض</label><input id="f-name" name="name" required value="${esc(x?.name)}"></div>
+      <div class="row2"><div class="field"><label for="f-qty">الكمية</label><input id="f-qty" name="qty" placeholder="مثلاً ٢ كيلو" value="${esc(x?.qty)}"></div>
+      <div class="field"><label for="f-cat">القسم</label><select id="f-cat" name="cat">${CATS.map(c=>`<option ${c===(x?.cat||"أخرى")?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
+      <label class="switch"><input type="checkbox" name="urgent" ${x?.urgent?"checked":""}> ضروري</label>`;
+  } else if (kind==="inv"){
+    title = isNew ? "غرض جديد بالمخزون" : "تعديل الغرض";
+    fields = `<div class="field"><label for="f-name">الغرض</label><input id="f-name" name="name" required placeholder="مثلاً مناديل" value="${esc(x?.name)}"></div>
+      <div class="row2"><div class="field"><label for="f-count">كم عندنا الحين</label><input id="f-count" name="count" inputmode="numeric" autocomplete="off" value="${x ? (x.count||0) : 1}"></div>
+      <div class="field"><label for="f-unit">الوحدة</label><input id="f-unit" name="unit" placeholder="مثلاً علبة" value="${esc(x?.unit)}"></div></div>
+      <div class="field"><label for="f-low">ينضاف للمقاضي لما يوصل</label><input id="f-low" name="low" inputmode="numeric" autocomplete="off" value="${x ? (x.low ?? 1) : 1}"></div>`;
+  } else if (kind==="tasks"){
+    title = isNew ? "مهمة جديدة" : "تعديل المهمة";
+    fields = `<div class="field"><label for="f-title">المهمة</label><input id="f-title" name="title" required value="${esc(x?.title)}"></div>
+      ${peoplePicker("مين يسويها (اختاري واحد أو أكثر)", x ? taskWho(x) : [DEV.me])}
+      <div class="field"><label for="f-due">الموعد</label><input id="f-due" type="date" name="due" value="${esc(x?.due)}"></div>
+      <div class="field"><label for="f-note">ملاحظة</label><textarea id="f-note" name="note" rows="2">${esc(x?.note)}</textarea></div>`;
+  } else if (kind==="clean"){
+    title = isNew ? "تنظيف جديد" : "تعديل التنظيف";
+    fields = `<div class="field"><label for="f-title">وش ينظف</label><input id="f-title" name="title" required placeholder="مثلاً المطبخ" value="${esc(x?.title)}"></div>
+      ${peoplePicker("مين ينظفه", x ? taskWho(x) : [DEV.me])}
+      <div class="field"><label>كيف؟</label><div class="seg">
+        <label><input type="radio" name="mode" value="turns" ${!x || cleanMode(x)==="turns"?"checked":""}>بالتناوب<small>واحد كل مرة، يمشي مع التاريخ</small></label>
+        <label><input type="radio" name="mode" value="together" ${x && cleanMode(x)==="together"?"checked":""}>مع بعض<small>كلهم كل مرة</small></label></div></div>
+      <div class="field"><label for="f-every">كل كم</label><select id="f-every" name="every">${FREQ.map(f=>`<option value="${f.d}" ${f.d===(x?.every||1)?"selected":""}>${f.t}</option>`).join("")}</select></div>
+      <div class="field for-turns"><label for="f-first">مين عليه الدور ${x && (x.every||1)===7?"هالأسبوع":"اليوم"}</label><select id="f-first" name="first">${live("members").map(m=>`<option value="${esc(m.id)}" ${x && rotates(x) && cleanTurn(x)===m.id?"selected":""}>${esc(m.name)}</option>`).join("")}</select>
+        <div class="hint" style="font-size:.76rem;color:var(--soft);margin-top:4px">بعده الدور يمشي بترتيب الأسماء فوق.</div></div>
+      <div class="field for-together"><label for="f-last">آخر مرة انتظف</label><input id="f-last" type="date" name="last" value="${esc(x?.last||todayISO())}"></div>`;
+  } else {
+    title = isNew ? "فرد جديد" : "تعديل الفرد";
+    const col = x?.color || COLORS[live("members").length % COLORS.length];
+    fields = `<div class="field"><label for="f-name">الاسم</label><input id="f-name" name="name" required value="${esc(x?.name)}"></div>
+      <div class="field"><label>اللون</label><div class="colors">${COLORS.map(c=>`<button type="button" data-color="${c}" class="${c===col?"on":""}" style="background:${c}" aria-label="لون"></button>`).join("")}</div>
+      <input type="hidden" name="color" value="${col}"></div>`;
+  }
+  const canDelete = !isNew && !(kind==="members" && live("members").length<=1);
+  $("#overlay").innerHTML = `<div class="sheet-wrap" data-act="close-bg"><form class="sheet" data-sheet="${kind}" data-id="${id||""}">
+    <h3>${title}</h3>${fields}
+    <div class="sheet-actions">${canDelete?`<button type="button" class="btn danger" data-act="delete">حذف</button>`:"<span></span>"}
+    <div class="grow"><button type="button" class="btn ghost" data-act="close">إلغاء</button><button class="btn">حفظ</button></div></div>
+  </form></div>`;
+  syncModeFields();
+  const first = $("#overlay input:not([type=hidden]):not([type=checkbox]):not([type=radio])"); if (first) setTimeout(()=>first.focus(),50);
+}
+// The cleaning form shows the turn fields or the together fields, after the "كيف؟" choice.
+function syncModeFields(){ const f = $("#overlay form.sheet"); const m = f && f.querySelector("[name=mode]:checked"); if (m) f.dataset.mode = m.value; }
+document.addEventListener("change", e => { if (e.target.name === "mode") syncModeFields(); });
+function closeSheet(){ $("#overlay").innerHTML = ""; }
+
+function submitSheet(form){
+  const kind = form.dataset.sheet, id = form.dataset.id;
+  const fd = new FormData(form); const g = k => (fd.get(k)||"").toString().trim();
+  let data;
+  if (kind==="shop") data = {name:g("name"),qty:g("qty"),cat:g("cat")||"أخرى",urgent:fd.has("urgent")};
+  else if (kind==="tasks") data = {title:g("title"),who:fd.getAll("who").map(String),due:g("due"),note:g("note")};
+  else if (kind==="inv") data = {name:g("name"),count:Math.max(0, parseInt(toLatinDigits(g("count")),10)||0),unit:g("unit"),low:Math.max(0, parseInt(toLatinDigits(g("low")),10)||0)};
+  else if (kind==="clean") {
+    const who = fd.getAll("who").map(String), mode = g("mode")==="together" ? "together" : "turns", every = +g("every")||1;
+    data = {title:g("title"),every,who,mode,rotate:false,turn:null,last:g("last")||(id ? D.clean.find(i=>i.id===id)?.last : "")||todayISO()};
+    if (mode === "turns"){
+      const first = who.includes(g("first")) ? g("first") : who[0];
+      const old = id ? D.clean.find(i=>i.id===id) : null;
+      const same = old && rotates(old) && old.every===every && JSON.stringify(cleanPool(old))===JSON.stringify(who) && cleanTurn(old)===first;
+      if (!same){ data.start = todayISO(); data.first = first; data.doneSlots = []; }   // today's period starts with the chosen person
+    }
+  }
+  else data = {name:g("name"),color:g("color")};
+  if (!(data.name||data.title)) return;
+  if (id){ touch(Object.assign(D[kind].find(i=>i.id===id), data)); toast("انحفظ"); }
+  else {
+    const base = {id:uid(),at:Date.now()};
+    if (kind==="shop") Object.assign(base,{by:DEV.me,done:false});
+    if (kind==="tasks") Object.assign(base,{done:false});
+    if (kind==="inv") Object.assign(base,{uses:[]});
+    const item = touch(Object.assign(base,data));
+    if (kind==="members") { D.members.push(item); if (!member(DEV.me)) DEV.me = item.id; }
+    else D[kind].unshift(item);
+    toast("انضاف");
+  }
+  closeSheet(); changed();
+}
+
+let undoFn = null, toastTimer = null;
+function toast(msg, undo){
+  undoFn = undo || null;
+  let el = document.querySelector(".toast"); if (el) el.remove();
+  el = document.createElement("div"); el.className="toast"; el.setAttribute("role","status");
+  el.innerHTML = `<span>${esc(msg)}</span>${undo?`<button data-act="undo">تراجع</button>`:""}`;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ el.remove(); undoFn=null; }, 4000);
+}
+
+function pickMe(first){
+  const ms = live("members");
+  $("#overlay").innerHTML = `<div class="sheet-wrap" ${first?"":`data-act="close-bg"`}><div class="sheet"><h3>مين أنتِ؟</h3>
+    ${ms.length ? `<div class="list">${ms.map(m=>`<button class="item" data-act="set-me" data-id="${m.id}" style="border:0;text-align:start">
+      <span class="dot" style="background:${esc(m.color)};width:24px;height:24px"></span><span class="title">${esc(m.name)}</span>${m.id===DEV.me?`<span class="tag ok" style="margin-inline-start:auto">الحين</span>`:""}</button>`).join("")}</div>` : ""}
+    <form data-addme style="display:flex;gap:8px;margin-top:12px"><input name="n" placeholder="${ms.length?"أو أضيفي اسمك":"اكتبي اسمك"}" aria-label="اسمك" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><button class="btn">إضافة</button></form>
+    <p style="font-size:.8rem;color:var(--muted)">الاختيار ينحفظ على هذا الجوال، عشان الإضافات تنكتب باسمك.</p></div></div>`;
+}
+
+// ---------- events ----------
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-tab],[data-act],[data-filter],[data-color]");
+  if (!t) return;
+  if (t.dataset.tab){ DEV.tab = t.dataset.tab; saveDev(); render(); window.scrollTo(0,0); return; }
+  if (t.dataset.filter){ DEV.filters[t.dataset.filter] = t.dataset.v; saveDev(); render(); return; }
+  if (t.dataset.color){ t.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("on")); t.classList.add("on");
+    t.closest("form").querySelector("[name=color]").value = t.dataset.color; return; }
+  const act = t.dataset.act, id = t.dataset.id, kind = t.dataset.kind;
+  if (act==="close-bg" && e.target!==t) return;
+  switch(act){
+    case "toggle": { const x = D[kind].find(i=>i.id===id); x.done=!x.done; touch(x); changed();
+      toast(x.done ? (kind==="shop"?"تم الشراء":"تمت") : "رجعت", ()=>{x.done=!x.done;touch(x);changed();}); break; }
+    case "clean-done": { const c = D.clean.find(i=>i.id===id); const prev = {last:c.last};
+      c.last = todayISO();
+      touch(c); changed(); toast(`تم تنظيف ${c.title}`, ()=>{Object.assign(c,prev);touch(c);changed();}); break; }
+    case "inv-use": { const x = D.inv.find(i=>i.id===id); if ((x.count||0) <= 0) { toast(`${x.name} خلص`); break; }
+      const prev = {count:x.count, uses:(x.uses||[]).map(u=>({...u}))}, shopLen = D.shop.length;
+      x.count = (x.count||0) - 1;
+      const today = todayISO(), u = (x.uses = (x.uses||[]).filter(u=>daysBetween(u.d, today) <= INV_LOG_DAYS)).find(u=>u.d===today);
+      if (u) u.n++; else x.uses.push({d:today, n:1});
+      let msg = `${x.name}: باقي ${x.count}`;
+      if (x.count <= (x.low ?? 1) && invToShop(x)) msg = x.count ? `${x.name} قليل · انضاف للمقاضي` : `${x.name} خلص · انضاف للمقاضي`;
+      else if (!x.count) msg = `${x.name} خلص`;
+      touch(x); changed();
+      toast(msg, ()=>{ Object.assign(x, prev); touch(x); if (D.shop.length > shopLen){ const s = D.shop[0]; s.del = true; touch(s); } changed(); }); break; }
+    case "inv-add": { const x = D.inv.find(i=>i.id===id); const prev = x.count||0;
+      x.count = prev + 1; touch(x); changed(); toast(`${x.name}: صار ${x.count}`, ()=>{ x.count = prev; touch(x); changed(); }); break; }
+    case "turn-done": { const c = D.clean.find(i=>i.id===id); const k = slotOf(c, todayISO()); const prev = (c.doneSlots||[]).slice();
+      const was = prev.includes(k);
+      c.doneSlots = (was ? prev.filter(x=>x!==k) : prev.concat(k)).filter(x=>x > k - 30);
+      if (!was) c.last = todayISO();
+      touch(c); changed(); toast(was ? "رجعت" : `تم ${c.title} · ${mName(personAt(c,k))}`, ()=>{c.doneSlots=prev;touch(c);changed();}); break; }
+    case "edit": openSheet(kind,id); break;
+    case "close": case "close-bg": closeSheet(); break;
+    case "delete": { const f = t.closest("form"); const k = f.dataset.sheet, did = f.dataset.id;
+      const x = D[k].find(i=>i.id===did); x.del = true; touch(x);
+      if (k==="members" && DEV.me===did) DEV.me = live("members")[0]?.id;
+      closeSheet(); changed(); toast("انحذف", ()=>{x.del=false;touch(x);changed();}); break; }
+    case "clear-bought": { const xs = live("shop").filter(x=>x.done); xs.forEach(x=>{x.del=true;touch(x);}); changed();
+      toast("انمسح المشترى", ()=>{xs.forEach(x=>{x.del=false;touch(x);});changed();}); break; }
+    case "set-me": DEV.me = id; saveDev(); closeSheet(); render(); break;
+    case "lock": lockDevice(); break;
+    case "chpass": $("#overlay").innerHTML = chpassHTML(); setTimeout(()=>$("#g-pass")?.focus(),50); break;
+    case "gate-renew": closeSheet(); showGate(renewHTML()); break;
+    case "gate-login": DEV.token && DEV.dataKey ? showApp() : showGate(loginHTML()); break;
+    case "gate-retry": boot(); break;
+    case "undo": if (undoFn) { undoFn(); undoFn=null; } t.parentElement.remove(); break;
+  }
+});
+document.addEventListener("submit", e=>{
+  e.preventDefault();
+  const f = e.target;
+  if (f.dataset.gate){ gateSubmit(f); return; }
+  if (f.dataset.sheet){ submitSheet(f); return; }
+  if (f.hasAttribute("data-addme")){
+    const n = f.n.value.trim(); if (!n) return;
+    const item = touch({id:uid(), name:n, color:COLORS[live("members").length % COLORS.length], at:Date.now()});
+    D.members.push(item); DEV.me = item.id; closeSheet(); changed(); return;
+  }
+  if (f.dataset.quick){
+    const v = f.q.value.trim(); if (!v) return;
+    quickAdd(f.dataset.quick, [v]); f.q.value = "";
+  }
+});
+// Quick add: one line, or a whole pasted list (a checklist from Notes or WhatsApp) at once.
+const cleanLine = l => l.replace(/^\s*(?:[-*•·▪◦]\s*)?(?:\[[ xX✓]?\]\s*)?(?:[0-9٠-٩]+[.)\-]\s*)?/, "").trim();
+function quickAdd(kind, lines){
+  const have = new Set((kind==="shop" ? live("shop").filter(x=>!x.done).map(x=>x.name) : live("tasks").filter(x=>!x.done).map(x=>x.title)).map(t=>t.trim()));
+  const names = [...new Set(lines.map(cleanLine).filter(Boolean))].filter(n=>!have.has(n));
+  if (!names.length){ toast("موجودة بالقائمة"); return; }
+  const now = Date.now();
+  names.slice().reverse().forEach((v,i) => {
+    if (kind==="shop") D.shop.unshift(touch({id:uid(),name:v,qty:"",cat:"أخرى",urgent:false,by:DEV.me,done:false,at:now+i}));
+    else D.tasks.unshift(touch({id:uid(),title:v,who:[DEV.me],due:"",note:"",done:false,at:now+i}));
+  });
+  changed(); toast(names.length===1 ? "انضاف" : `انضاف ${names.length}`);
+  const inp = document.querySelector(`form[data-quick=${kind}] input`); if (inp) { inp.value = ""; inp.focus(); }
+}
+document.addEventListener("paste", e => {
+  const inp = e.target.closest && e.target.closest("form[data-quick] input"); if (!inp) return;
+  const text = (e.clipboardData || window.clipboardData).getData("text");
+  const lines = text.split(/\r?\n/).filter(l=>cleanLine(l));
+  if (lines.length < 2) return;                      // a single line pastes as usual
+  e.preventDefault(); quickAdd(inp.form.dataset.quick, lines);
+});
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeSheet(); });
+$("#meBtn").addEventListener("click", ()=>pickMe(false));
+$("#fab").addEventListener("click", ()=>openSheet(DEV.tab==="family"?"members":DEV.tab));
+
+boot();
+})();
+</script>
+</body>
+</html>
