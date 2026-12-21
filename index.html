@@ -357,7 +357,9 @@ const GitHubRemote = makeGitHubRemote(HOST_OWNER, HOST_REPO, "data");
 const Remote = window.__MOCK_REMOTE__ || GitHubRemote;
 
 // ---------- device state ----------
-const DEV_KEY = LS_DEV + (window.__MOCK_DEVICE__ ? "-" + window.__MOCK_DEVICE__ : "");
+// Every site on hawiyapage.github.io shares one browser storage, so each house keeps its own key
+// (baitna keeps the name it always had).
+const DEV_KEY = (HOST_REPO === "baitna" ? LS_DEV : `${HOST_REPO}-device-v1`) + (window.__MOCK_DEVICE__ ? "-" + window.__MOCK_DEVICE__ : "");
 let DEV = {};
 try { DEV = JSON.parse(localStorage.getItem(DEV_KEY)) || {}; } catch(e){ DEV = {}; }
 DEV.tab = DEV.tab || "shop"; DEV.filters = DEV.filters || {shop:"all", tasks:"open"};
@@ -454,7 +456,7 @@ document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState
 // Each publish writes version.json next to the page. An open page checks it every minute and when it
 // comes back to the screen, and reloads itself onto the new version once nothing is unsaved and
 // nobody is typing.
-const BUILD = "b20261221195040";
+const BUILD = "b20261221195216";
 let updateReady = false;
 async function checkUpdate(){
   if (BUILD.startsWith("__")) return;                       // a local copy, not a published one
